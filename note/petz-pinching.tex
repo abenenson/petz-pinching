@@ -1,0 +1,836 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,array,booktabs,xcolor}
+\definecolor{ink}{HTML}{14344A}
+\definecolor{sea}{HTML}{006664}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+ pdftitle={How much of the Bloch sphere satisfies ordinary Petz recovery?},
+ pdfauthor={Adam Benenson}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\heading}[1]{\section{\textcolor{ink}{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{#2. \href{https://doi.org/#1}{DOI \nolinkurl{#1}}}
+\graphicspath{{figures/}{note/figures/}}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} How much of the Bloch sphere satisfies\\[3pt]
+ordinary Petz recovery?\par}
+\medskip
+Adam Benenson \quad $\cdot$ \quad December 2026
+\end{center}
+\begin{abstract}
+At every positive intrinsic coupling we determine the exact infimum
+of the good fraction for ordinary Petz recovery after qubit pinching.
+No faithful reference attains it. A faithful sequence approaches it at
+fixed coupling. A written proof characterizes all globally minimizing
+sequences.
+Lean verifies the exact area law and the explicit family. We identify
+Haar probability with normalized area by a written argument.
+\end{abstract}
+
+\heading{Fix the recovery map before drawing the input}
+A device erases the off-diagonal entries of a qubit in a fixed basis
+and applies the ordinary Petz map for a fixed faithful reference $B$.
+Only the pure input is random. How often does this one device meet the
+fidelity bound below? A universal recovery map can meet the bound by
+averaging rotations \cite{jrsww}. Its guarantee does not single out the
+zero rotation implemented here.
+
+Write $P$ for diagonal pinching and $A=xx^*$ for a Haar pure ray.
+Throughout, $B$ is positive definite of trace one, $S=\sqrt B$,
+$p_i=|x_i|^2$, $b_i=B_{ii}$ and $d_i=p_i/b_i$. Since $P$ is its own
+trace adjoint, the ordinary recovery of $PA$ is
+\[
+ R=S P\big((PB)^{-1/2}(PA)(PB)^{-1/2}\big)S=S\diag(d_0,d_1)S.
+\]
+It is positive with trace $\sum b_i d_i=1$. With Umegaki relative
+entropy in nats and root fidelity $F(A,R)=\sqrt{x^*Rx}$, call $x$ good if
+\begin{equation}\label{good}
+ -2\log F(A,R)\le d(A,B):=D(A\Vert B)-D(PA\Vert PB).
+\end{equation}
+The tolerated error varies with the input. For $B=I/2$ and equal
+populations both sides equal $\log 2$ despite complete phase loss.
+
+Bhattacharya \cite[pp.~13--14]{bh} observed a positive-measure set of
+good inputs and asked for a lower bound for given $B$. To evaluate
+the actual probability, Section~\ref{coords} gives
+\[
+ f(B)=\Pr\{x^*Rx\ge e^{-d(A,B)}\}
+ =\int_0^1\frac{\arccos(t_B(p))}{\pi}\dd p .
+\]
+Here $t_B(p)$ is the least good phase cosine at population $p$ after
+rephasing. One scalar threshold per latitude suffices. The favorable
+hemisphere gives the immediate bound $1/2$.
+
+If only the intrinsic coupling $\sigma(B)=|S_{01}|/\min(S_{00},S_{11})$
+is known, the optimal guarantee is $H(\sigma^2)$ for $\sigma>0$.
+Its minimum $c_*$ satisfies $0.7260\le c_*\le0.7262$ by an independent
+computer-assisted proof outside Lean (Proposition~\ref{bracket}).
+Only references collapsing to a basis projector after ordering can
+approach $c_*$. Well-conditioned references can score much higher.
+Bhattacharya's example gives about $0.98458$ numerically
+(Section~\ref{example}). The guarantee is worst-case, with no sampling
+law assumed on references.
+
+\clearpage
+\heading{The exact infimum}
+For $0<p<1$ put $q=1-p$ and $r=\sqrt{pq}$. For $\rho>0$ define
+\begin{align}
+ N_\rho(p)&=p^2+q^2+\rho p-(1+\rho)^p p^p q^q,
+ &m_\rho(p)&=\frac{N_\rho(p)}{2\sqrt\rho\,q r}, \label{ratio}\\
+ H(\rho)&=\frac12+\frac1\pi\int_0^1\arcsin\big(\min(1,m_\rho(p))\big)\dd p .
+ \label{curve}
+\end{align}
+Weighted AM--GM on $(1+\rho)p$ and $q$ bounds the subtracted term by
+$(1+\rho)p^2+q^2$, so $N_\rho\ge \rho pq>0$.
+Dividing the integrand by $\pi$ gives the extra fraction beyond half a latitude.
+Section~\ref{coords} gives the coordinates used to derive it.
+
+\begin{theorem}[Fixed coupling]\label{class}
+For every $\sigma>0$,
+\[
+ \inf_{\sigma(B)=\sigma} f(B)=H(\sigma^2)< f(B')
+ \qquad\text{for every faithful }B'\text{ with }\sigma(B')=\sigma.
+\]
+The sequence in Proposition~\ref{family} belongs to this class at every
+step and its good fractions converge to $H(\sigma^2)$.
+At zero coupling every input is good and the set of fractions is $\{1\}$.
+\end{theorem}
+\begin{theorem}[Global bound]\label{global}
+The curve $H$ is continuous on $(0,\infty)$ with limits one at both ends.
+There is a positive minimizing parameter, and
+\[
+ c_*:=\inf_B f(B)=\min_{\rho>0}H(\rho)< f(B')
+ \qquad\text{for every faithful }B' .
+\]
+One fixed positive coupling suffices to approach $c_*$.
+\end{theorem}
+At positive coupling $f(B)$ varies within each class. A constant would attain the infimum.
+
+\begin{figure}[ht]\small
+\centering
+\includegraphics[width=.83\linewidth]{limit.pdf}
+\caption{The proved class infimum for $\sigma>0$. Numerical illustration by
+binary64 midpoint quadrature in $p$ with $32\,768$ cells at each of 511
+interior abscissas, equally spaced in $\sigma/(1+\sigma)$. The open circle marks the
+limit at infinity. The filled point gives the physical zero class and agrees
+with $\lim_{\sigma\downarrow0} H(\sigma^2)$. Near $\sigma=0.21$ the curve steepens as a component of
+$\{p:m_{\sigma^2}(p)\ge1\}$ disappears in the samples. Both midpoint grids
+($32\,768$ and $262\,144$ cells) show it at $0.205$ and lose it at $0.21$.
+Whether $H$ has a unique minimizer remains an open question.}
+\end{figure}
+
+\clearpage
+\heading{Coordinates and good arcs}\label{coords}
+Take $p=p_0$ and $x=(\sqrt p,e^{i\theta}\sqrt q)$. Normalizing two independent
+standard complex Gaussians gives a Haar ket. Their squared moduli are
+independent exponentials, so the first divided by their sum is uniform on
+$[0,1]$, independently of the uniform phase difference $\theta$. This also
+gives normalized Bloch area, since the sphere height is $2p-1$.
+A simultaneous unitary change of basis transports the whole calculation
+to any fixed pinching basis.
+
+\begin{lemma}[Ordered representative]\label{order}
+One can preserve $f$ and $\sigma$ while making $B_{01}$ real nonnegative
+and $b_0\ge b_1$. In this representative write
+\[
+ S=\begin{pmatrix}u&c\\c&v\end{pmatrix},\qquad
+ u\ge v>0,\quad c\ge0,\qquad a=c/u,\quad \sigma=c/v.
+\]
+Then $0\le a\le\sigma$ and $a\sigma<1$.
+\end{lemma}
+\begin{proof}
+First conjugate by a diagonal unitary and then exchange the basis vectors
+if necessary. Both operations commute with pinching under conjugation.
+Conjugate the input too. Entropy, fidelity and Haar measure are invariant,
+and the square root transforms by the same conjugation. Now
+$S_{01}=B_{01}/(u+v)$, $b_0-b_1=u^2-v^2$ and $uv>c^2$.
+\end{proof}
+
+In these coordinates put $z=\cos\theta$. Rephasing shifts the original
+relative phase by $\arg B_{01}$ for nonzero coherence, and exchange takes
+$p$ to $1-p$ and negates the phase. Define the slack of \eqref{good} by
+\[
+ G_p(z)=\log(x^*Rx)-2x^*(\log S)x-\sum_i p_i\log d_i .
+\]
+Both entropies are finite, with $0\log0=0$. The overlap
+$\sum_i d_i |(Sx)_i|^2$ is positive since $x^*Sx>0$ forces some index
+with both $x_i$ and $(Sx)_i$ nonzero. The slack is continuous on the
+sphere, including the poles.
+
+\begin{lemma}[Favorable phases]\label{half}
+All $z\ge0$ are good. At fixed $p$ the good cosines form an interval
+$[t_B(p),1]$ with $-1\le t_B(p)\le0$.
+\end{lemma}
+\begin{proof}
+The overlap and the expectation of $\log S$ are affine in $z$, so $G_p$
+is concave. At $z=0$ the overlap dominates $\sum p_i d_i S_{ii}^2$.
+Apply log concavity and $(\log S)_{ii}\le\log S_{ii}$ by spectral Jensen.
+At $z=1$ and interior $p$, put $w_i=(Sx)_i/x_i>0$. Then
+$\diag(w)-S$ is $c/(x_0x_1)$ times the outer product of $(x_1,-x_0)$
+with itself. Operator monotonicity of log gives
+$x^*(\log S)x\le\sum p_i\log w_i$. Apply log concavity to the overlap
+$\sum p_i d_i w_i^2$. The poles follow by continuity.
+\end{proof}
+For $c=0$ the slack is phase independent, proving the zero case. Otherwise
+integration of the good arcs gives
+$f(B)=\int_0^1\arccos(t_B(p))\dd p/\pi$ by Fubini.
+
+\clearpage
+\heading{Comparing slacks on the unfavorable half}
+For this section take $c>0$ in the real gauge and $0<p<1$. Keep
+$a=c/u$, $\sigma=c/v$ and $a\sigma<1$. We need no ordering of $u,v$
+until Proposition~\ref{margin}. Here $\sigma$ is the matched ratio,
+equal to the intrinsic coupling when $u\ge v$.
+For $-1\le z\le1$ set
+\[
+ U(z)=\frac{p(p+a^2q+2arz)}{1+a^2},\quad
+ V(z)=\frac{q(\sigma^2p+q+2\sigma rz)}{1+\sigma^2},
+ \quad X=U+V,\quad Y=p^2+V .
+\]
+Indeed $b_0=u^2(1+a^2)$ and $b_1=v^2(1+\sigma^2)$, so the two
+terms of $x^*Rx$ are precisely $U,V$. Replacing the first term by its
+limit as $a\to0$ gives $Y\ge p^2>0$. Define the limiting slack by
+\[
+ L_\sigma(p,z)=-p\log p-q\log q+q\log(1+\sigma^2)+\log Y(z).
+\]
+Multiplying $Y$ by $1+\sigma^2$ gives
+$p^2+q^2+\sigma^2p+2\sigma qr z$. Thus
+\[
+ L_\sigma(p,z)\ge0\iff N_{\sigma^2}(p)+2\sigma qr z\ge0
+ \iff z\ge t_\infty(p):=-\min(1,m_{\sigma^2}(p)).
+\]
+Averaging $\arccos(t_\infty)/\pi$ yields \eqref{curve}.
+The formula takes the \emph{squared} coupling as its argument.
+
+Write $C=1+a^2$, $W=1+qa^2$, $\Delta_i=\log S_{ii}-(\log S)_{ii}$
+and $g=(\log S)_{01}$. Spectral Jensen gives $\Delta_i\ge0$.
+Define the difference for $0\le t\le1$ by
+\begin{equation}\label{diff}
+ \Phi(t)=G_p(-t)-L_\sigma(p,-t)
+ =\log\frac{X(-t)}{Y(-t)}+p\log C+2p\Delta_0+2q\Delta_1+4rtg .
+\end{equation}
+To obtain the expansion, use $\log B=2\log S$ and the two formulas for
+$b_i$ above. The entropy of $(p,q)$ and $q\log(1+\sigma^2)$ cancel.
+
+\begin{lemma}[Reduction to opposite phase]\label{concave}
+$\Phi$ is concave on $[0,1]$ and
+$\Phi(0)\ge M(a,p):=\log W-q\log C>0$.
+\end{lemma}
+\begin{proof}
+Write each affine function as $X(-t)=X_0-X_1t$, and similarly for $Y,U,V$. The second derivative of \eqref{diff} is
+$(Y_1/Y)^2-(X_1/X)^2$. It is nonpositive since $X_1,Y_1\ge0$ and
+\[
+ \begin{aligned}
+ X_1Y_0-Y_1X_0&=U_1(p^2+V_0)+V_1(p^2-U_0)\\
+ &=\frac{2rpa}{1+a^2}
+ \left[p^2+\frac{q(\sigma^2p+q-a\sigma(q-p))}{1+\sigma^2}\right]\ge0
+\end{aligned}\]
+by $q-a\sigma(q-p)\ge\min(p,q)$. At zero, expansion gives
+$CX_0-WY_0=a^2p(q^2+V(0))\ge0$. Hence
+$\Phi(0)\ge\log W-q\log C>0$ by strict log concavity on the two
+distinct numbers $1,C$ with weights $p,q$.
+\end{proof}
+
+It remains to control $t=1$, where either of the two contributions to the
+recovered overlap can vanish. The next argument uses the same spectral
+weights for the entropy and the amplitude. It estimates the sum of the two squares directly.
+
+\clearpage
+\heading{The antipodal inequality}
+\begin{proposition}[Logarithmic margin]\label{margin}
+For every ordered faithful reference with positive real coherence and
+every $0<p<1$,
+\[
+ \Phi(t)\ \ge\ M(a,p)=\log(1+qa^2)-q\log(1+a^2)>0
+ \qquad(0\le t\le1).
+\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{concave} and concavity it suffices to treat $t=1$. Use $x=(\sqrt p,-\sqrt q)$ and suppress the argument $-1$ in $X,Y,V$.
+Let $\lambda>\mu>0$ be the eigenvalues of $S$ and $\delta$ the squared
+norm of the projection of $x$ onto the upper eigenspace. Then
+\[
+ E:=\delta\lambda+(1-\delta)\mu=pu+qv-2rc,\qquad
+ \eta:=\frac{\lambda^\delta\mu^{1-\delta}}{u^p v^q}
+ =\exp(x^*(\log S)x-p\log u-q\log v).
+\]
+Put $\kappa=ar$, $J=1-2\kappa-qa(\sigma-a)$, $K=1-2r\sigma$. We first show
+\begin{equation}\label{pair}
+ 0<\eta\le\max(J,K)\le 1-2\kappa.
+\end{equation}
+If $\delta\le p$, pair $\lambda/u,\mu/u,\mu/v$ with weights
+$\delta,p-\delta,q$. Their geometric mean is $\eta$, so
+\[
+ \eta\le E/u+q\frac{u-v}{u}\frac\mu v
+ \le E/u+q\frac{u-v}{u}(1-a\sigma)=J,
+\]
+since $\lambda\ge u$ gives $\mu=(uv-c^2)/\lambda\le v(1-a\sigma)$. If $\delta\ge p$,
+pair $\lambda/u,\lambda/v,\mu/v$ with weights $p,\delta-p,1-\delta$.
+Since $\lambda/u\ge1$, $\eta\le E/v-p((u-v)/v)(\lambda/u)\le E/v-p(u-v)/v=K$.
+Both rows are bounded by $1-2\kappa$ since $a\le\sigma$.
+
+Set $D_0=p-\kappa$, $D_1=q-r\sigma$, so $V=D_1^2/(1+\sigma^2)$,
+$X=D_0^2/C+V$ and $Y=p^2+V$. We claim
+\begin{equation}\label{square}
+ W(p\eta)^2\le D_0^2+W(1-\eta)V .
+\end{equation}
+The identities $pJ=(1-\kappa)D_0+\kappa D_1$ and $rD_0=p(r-qa)$ follow from
+$r^2=pq$.
+
+\emph{If $D_0\ge0$}, then $r\ge qa$, $W\le1+\kappa$ and
+$J-K=(\sigma-a)(2r-qa)\ge0$. Thus $0<p\eta\le(1-\kappa)D_0+\kappa \max(D_1,0)$.
+By convexity of the square, using $0<\kappa <1/2$ from \eqref{pair},
+\[
+ (p\eta)^2\le(1-\kappa)D_0^2+\kappa \max(D_1,0)^2.
+\]
+We have $W(1-\kappa)\le1$. For $D_1>0$,
+$1-J-\kappa (1+\sigma^2)=a(r-qa+\sigma D_1)\ge0$, so
+$\kappa D_1^2\le(1-\eta)V$. This proves \eqref{square} for both signs of $D_1$.
+
+\emph{If $D_0<0$}, then $r<qa$, so $r\sigma<q$ and $D_1>0$.
+Both $pJ$ and $pK$ are at most $\kappa D_1$, the latter because
+$p<\kappa \le r\sigma$ implies $K\le D_1$. Since
+$\kappa (1+\sigma^2)=\kappa+a\sigma(r\sigma)\le2$, we get
+$(p\eta)^2\le \kappa^2D_1^2\le2\kappa V\le(1-\eta)V$.
+This proves \eqref{square} without dividing by either amplitude.
+
+Add $W\eta^2 V$ to \eqref{square}. Since $\eta^2\le\eta$ and $W\le C$,
+$0<W\eta^2Y\le D_0^2+CV=CX$. Taking logs gives
+$\Phi(1)=\log(X/Y)+p\log C-2\log\eta\ge\log W-q\log C$.
+Strictness follows as in Lemma~\ref{concave}.
+\end{proof}
+
+\clearpage
+\heading{Strict area gain and a sharp sequence}
+\begin{proposition}\label{gain}
+Every faithful reference of coupling $\sigma>0$ satisfies $f(B)>H(\sigma^2)$.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{order}. On the unfavorable half,
+$\Phi(t)\ge M(a,p)>0$ by Proposition~\ref{margin}. On the other half every input is good by
+Lemma~\ref{half}. Thus the physical good arcs contain the limiting arcs.
+A strictly larger slack alone need not enlarge a full arc.
+
+For fixed $\rho=\sigma^2$ and $0<p\le1/2$ we have
+\[
+ 0<m_\rho(p)\le\frac{3\sqrt p}{2\sqrt\rho}(\rho-\log p)\longrightarrow0
+ \qquad(p\downarrow0).
+\]
+Indeed $(1+\rho)^p p^p q^q\ge q(1+p\log p)$ and $p^2+q^2\le q$,
+so $N_\rho\le p(\rho-\log p)$, while $q^{3/2}\ge1/3$.
+On an interval next to zero the limiting threshold therefore lies strictly
+between $-1$ and $0$. At that threshold $L_\sigma=0$ and $G_p>0$.
+Continuity moves the physical threshold strictly to the left. Integrating
+the strict increase in arc length on this interval proves the claim.
+\end{proof}
+
+To approach equality, vary the second diagonal of a square root while
+keeping its ratio to the off-diagonal fixed. For $\sigma>0$ put
+\[
+ T_e=\begin{pmatrix}1&\sigma e\\\sigma e&e\end{pmatrix},
+ \qquad B_e=T_e^2/\tr(T_e^2),\qquad 0<e<\min(1,1/\sigma^2).
+\]
+The determinant of $T_e$ is $e(1-\sigma^2e)>0$.
+Consequently $S=T_e/\sqrt{\tr(T_e^2)}$ is ordered, $a=\sigma e$ and
+$\sigma(B_e)=\sigma$. As $e\downarrow0$, $B_e$ approaches the projector
+onto the first basis vector. The expression for $R$ at this projector
+would divide by a zero population.
+
+\begin{lemma}[Logarithm estimates]\label{log}
+For $B_e$ the diagonal deficits satisfy
+$0\le\Delta_i\le-\log(1-\sigma^2 e)$, and
+\[
+ 0\le g\le\frac{\sigma e}{1-e}
+ \log\frac{(1+e)^2}{e(1-\sigma^2e)} .
+\]
+\end{lemma}
+\begin{proof}
+Scaling the root adds a scalar matrix to its log and leaves all three
+quantities unchanged. Use $T_e$. The deficits are nonnegative and sum to
+$\log e-\log\det T_e$. For eigenvalues $\lambda>\mu>0$, spectral
+interpolation gives $g=\sigma e\log(\lambda/\mu)/(\lambda-\mu)$.
+Use $\lambda-\mu\ge1-e$ and
+$\lambda/\mu=\lambda^2/\det T_e\le(1+e)^2/\det T_e$.
+\end{proof}
+
+\clearpage
+\subsection*{Approaching the class and global bounds}
+\begin{proposition}[Family limit]\label{family}
+For every $\sigma>0$ set $e_n=1/[4(n+1)(1+\sigma^2)]$ for $n\ge0$.
+Then $B_{e_n}$ is faithful of coupling $\sigma$ for every $n$, and
+$f(B_{e_n})\to H(\sigma^2)$.
+\end{proposition}
+\begin{proof}
+Here $e_n$ and $\sigma^2 e_n$ are less than one, giving the stated
+membership. For each interior $p$ and fixed $z$, $U(z)\to p^2$ while
+$V(z)$ stays fixed. Thus $X(z)\to Y(z)>0$.
+The three bounds of Lemma~\ref{log} tend to zero. The expansion in
+\eqref{diff}, valid algebraically also for $t=-z<0$, gives
+$G_p(z)\to L_\sigma(p,z)$.
+
+The limiting slack is strictly increasing in $z$. Any test cosine above $t_\infty$
+has positive limiting slack and eventually lies in the physical good arc.
+If $t_\infty>-1$, any test cosine below it has negative limiting slack
+and eventually lies outside. Taking the test cosines arbitrarily close
+to $t_\infty$ squeezes the thresholds. If $t_\infty=-1$, the first
+test and the universal lower bound $-1$ suffice. Dominated convergence
+of the arc fractions, bounded by one, proves the limit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{class}]
+Proposition~\ref{gain} supplies the lower bound and strictness. The
+members of Proposition~\ref{family} give the reverse inequality for the
+infimum and show why there is no uniform positive gap within a class.
+The diagonal case follows from Lemmas~\ref{order} and~\ref{half}.
+\end{proof}
+
+\begin{lemma}[Attainment on the curve]\label{minimum}
+$H$ has a nonempty compact set $\mathcal M$ of minimizers in $(0,\infty)$.
+\end{lemma}
+\begin{proof}
+For fixed interior $p$ the integrand of \eqref{curve} is continuous for
+$\rho>0$ and bounded by $\pi/2$. As $\rho\downarrow0$ the numerator
+of \eqref{ratio} tends to $p^2+q^2-p^p q^q$, strictly positive by
+weighted AM--GM except at $p=q$. As $\rho\to\infty$, $N_\rho/\rho\to p$
+since $p<1$. Thus $m_\rho\to\infty$ almost everywhere at either end.
+Dominated convergence proves continuity and both limits one.
+By Theorem~\ref{class}, $H(1)$ is strictly less than the fraction of any
+member at coupling one, hence less than one. Outside a compact positive
+interval containing $1$, $H>H(1)$. Minimize on that interval and use
+closedness there.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{global}]
+Positive classes cover all $\rho>0$ by $\sigma=\sqrt\rho$. Each member
+lies strictly above the minimum by Theorem~\ref{class}. The zero class has
+value one. Choose any $\rho\in\mathcal M$ and apply Proposition~\ref{family}
+with $\sigma=\sqrt\rho$ to approach the minimum.
+\end{proof}
+
+Section~\ref{bounds} gives separate estimates of the minimum and
+distinguishes the Lean proofs, hand estimate and integer computation.
+
+\paragraph{Numerical evaluation.}
+To estimate the minimum, refine the grid of Figure~1 near its lowest point.
+On $\sigma=0.400,0.401,\ldots,0.440$, the smallest sampled value
+is approximately $0.726122$ at $\sigma=0.418$. Binary64 midpoint
+quadrature with $32\,768$ and $262\,144$ population cells gives the same
+rounded result. This sampling supplies no rigorous error bound.
+
+\clearpage
+\heading{What an approaching sequence must do}
+\begin{proposition}[Minimizing sequences, written proof]\label{seq}
+For faithful references $B_n$, $f(B_n)\to c_*$ if and only if
+$\dist(\sigma(B_n)^2,\mathcal M)\to0$ and, after ordering the diagonals,
+$B_n$ tends to the first basis projector.
+\end{proposition}
+\begin{proof}
+\emph{Necessity.} Suppose $f(B_n)\to c_*$. Since $c_*<1$, the couplings $\sigma_n$ are eventually positive.
+Then $c_*\le H(\sigma_n^2)< f(B_n)$, so the curve values tend to $c_*$.
+By the two endpoint limits the $\sigma_n$ stay in a compact positive
+interval eventually. Every cluster point has square in $\mathcal M$ by
+continuity. This proves the distance assertion.
+
+Work in ordered real coordinates. If $a_n$ did not tend to zero we could
+pass to a subsequence with $a_n\to a>0$ and $\sigma_n\to s>0$, since
+$a_n\le\sigma_n$. Lemma~\ref{concave} and Proposition~\ref{margin} give
+\[
+ G_{n,p}(-t)\ge L_{\sigma_n}(p,-t)+M(a_n,p)\qquad (0\le t\le1).
+\]
+Choose $p$ with $0<m_{s^2}(p)<1$ as in Proposition~\ref{gain}.
+At $t=m_{s^2}(p)$ the limiting slack vanishes and $M(a,p)>0$.
+Increase $t$ slightly, keeping $t<1$, to get
+\[
+ L_s(p,-t)<0<L_s(p,-t)+M(a,p).
+\]
+By joint continuity these strict inequalities persist with $s,a$ replaced
+by $\sigma_n,a_n$, for all sufficiently large $n$ on one fixed open
+rectangle in $(p,t)$. Its inverse image under $t=-\cos\theta$ has positive
+area. There the physical test succeeds while the limiting test fails.
+Everywhere else we still have inclusion of the limiting good set, contradicting
+$f(B_n)-H(\sigma_n^2)\to0$.
+
+Thus $w_n=v_n/u_n=a_n/\sigma_n\to0$. By trace normalization,
+\[
+ (B_n)_{11}=\frac{w_n^2(1+\sigma_n^2)}
+ {1+(1+2\sigma_n^2)w_n^2}\longrightarrow0 .
+\]
+Positivity forces the off-diagonal to vanish in any phase.
+
+\emph{Sufficiency.} Assume both conditions. By compactness of $\mathcal M$
+the couplings eventually lie in a compact subinterval of $(0,\infty)$.
+Every subsequence has a further subsequence with $\sigma_n\to s$ and
+$s^2\in\mathcal M$. The formula for $(B_n)_{11}$ and $w_n\le1$ give
+$w_n\to0$. After rephasing, $B_n$ is the normalized square of $T_{w_n}$
+with coupling $\sigma_n$. Lemma~\ref{log} gives $\Delta_i=O(w_n)$ and
+$g=O(w_n|\log w_n|)$ uniformly on the compact interval. As
+$a_n=\sigma_n w_n\to0$, \eqref{diff} gives $G_{n,p}(z)\to L_s(p,z)$
+for every interior $p$ and every $z$. At each such $p$ the limiting slack
+vanishes at most at one cosine, hence on a null set of phases. By Fubini
+and dominated convergence of the success indicators,
+$f(B_n)\to H(s^2)=c_*$ along the extraction. Since this works for every
+subsequence, the full sequence converges in value.
+\end{proof}
+
+Ordering allows the two basis projectors to alternate. Projector convergence
+alone is insufficient, as diagonal references show.
+
+\paragraph{Written corollary.}
+On any nonempty class with least eigenvalue bounded below by a positive
+constant, the infimum exceeds $c_*$. Otherwise a minimizing sequence
+would contradict Proposition~\ref{seq} by continuity of the eigenvalues.
+
+\clearpage
+\heading{Relation to recovery bounds}
+\paragraph{The event.}
+Petz's sufficiency theory \cite{petz,hmpb} characterizes exact reversibility
+in the equality case of data processing. Our event asks for a particular
+quantitative remainder away from equality. Bhattacharya's
+\cite[Example~1 and Theorem~4]{bh} qubit results motivate this choice.
+In particular the equal-pinching observation in Remark~(1) after Theorem~4
+gives a whole successful latitude. When $PA=PB$, the recovery returns $B$
+and spectral Jensen gives $\log(x^*Bx)\ge x^*(\log B)x$.
+The conditioning question after Theorem~6 there concerns the inverse of a
+faithful \emph{input}. Here the reference degenerates and the input is pure.
+
+\paragraph{Normalization.}
+For strictly positive states and a strict channel, Seshadreesan,
+Berta and Wilde \cite[Conjecture~26 and Consequence~27]{sbw} deduced a
+remainder conditional on conjectured R\'enyi monotonicity.
+See also Zhang \cite{zhang}. We use the formulation in
+Bhattacharya \cite[p.~2, Eq.~(4) and the norm formula below it]{bh}.
+At $\alpha=1/2$ the prefactor $2\alpha/(\alpha-1)$ is $-2$ and the norm is root
+fidelity, so the proposed remainder is $-2\log F=-\log F^2$.
+Pinching preserves positive definiteness. If the inequality held for
+all faithful inputs, mixing a pure input with $I/2$ in
+proportions $1-\varepsilon$ and $\varepsilon$ and passing to the limit
+at fixed faithful $B$ and $PB$ would give it for pure inputs by
+continuity. A strict failure persists for small positive mixture weights.
+
+\paragraph{Which map is fixed?}
+Fawzi and Renner \cite{fr} linked conditional mutual information to
+fidelity of recovery. For data processing, Wilde \cite[Theorem~4]{wilde}
+optimizes over modular rotations of the Petz map. In \eqref{good}
+we fix that parameter at zero. Berta, Lemm and Wilde \cite{blw}
+also distinguish rotated recovery from the conjectured ordinary-map bound.
+
+The pinched Petz map of Sutter, Tomamichel and Harrow \cite{sth} uses
+spectral pinchings \emph{inside} recovery. Here pinching is the channel
+to be reversed. Sutter, Berta and Tomamichel \cite{sbt} and
+Junge et al.\ \cite[Theorem~2.1 and Remark~2.2]{jrsww} give universal
+bounds using averaged rotations. A bound on the average does not control
+the term at zero. Rotating the input alone can change its pinched
+populations, so Haar invariance does not remove the distinction.
+
+\paragraph{Prescribed rotation.}
+Carlen and Vershynina \cite[Corollary~1.8, (1.34)]{cv} bound the entropy
+drop below by a multiple of the fourth power of the trace error for
+ordinary recovery under subalgebra restriction. The coefficient involves
+the squared least input eigenvalue and degenerates in the pure limit.
+Gao and Wilde \cite[Theorem~4.13, (57)--(61)]{gw} cover prescribed parameters
+including zero for faithful states, with state-dependent constants and
+an exponent depending on an auxiliary parameter.
+
+\paragraph{A direct comparison with the fidelity threshold.}
+We apply Yang's Theorem~IV.5 as stated, using the notation of
+\cite[(II.2)--(II.3), (IV.12)--(IV.14)]{yang}. Take rotation zero and
+$A_\varepsilon=(1-\varepsilon)A+\varepsilon I/2$.
+Pinching is self-adjoint and fixes diagonal products. Thus Yang's
+$\Gamma(1/2)$ is $\Gamma_\varepsilon=S\diag(\sqrt{d_{i,\varepsilon}})$
+with $d_{i,\varepsilon}=(A_\varepsilon)_{ii}/b_i$.
+Its product with its adjoint is the recovery, of trace one, so the
+correction $\varepsilon_1(0)$ vanishes. Twice the sum of the distinct
+eigenvalue counts of $A_\varepsilon$ and $PB$ is at most eight.
+Hence $\|\sqrt{A_\varepsilon}-\Gamma_\varepsilon\|_2^2
+\le8d(A_\varepsilon,B)$ in Hilbert--Schmidt norm.
+Pass to the limit, writing $\Gamma=S\diag(\sqrt{d_i})$. Since
+$\sqrt A=A$ and $\Gamma\Gamma^*=R$,
+\[
+ 1-x^*Rx=\|(I-A)\Gamma\|_2^2\le\|A-\Gamma\|_2^2\le8d(A,B).
+\]
+This gives linear control, but \eqref{good} requires error at most
+$1-e^{-d}$, strictly smaller than $8d$ for every $d>0$.
+
+\clearpage
+\heading{Interface to the formalization}
+The table lists declarations in the namespace \id{PetzPinching}, available
+through the default import. The computational basis, closed recovery formula
+and normalized Bloch area are the starting definitions. The derivation from
+the general map, transport to other fixed bases, Haar identification,
+Proposition~\ref{seq} and the log-determinant shortcut in Lemma~\ref{log} are written arguments. The compactness statement for
+the entire minimizer set follows in the text from the formal continuity,
+tails and existence results.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim & Declaration\\
+\midrule
+Event and area & \id{recover}, \id{Good}, \id{goodFraction}\\
+Theorem~\ref{class}, infimum & \id{sInf_couplingFractions_eq_limitFraction_of_pos}\\
+Strict inequality & \id{limitFraction_lt_goodFraction_of_coupling_pos}\\
+Zero class & \id{couplingFractions_zero}, \id{sInf_couplingFractions_zero}\\
+Theorem~\ref{global}, identity & \id{sharpConstant_eq_iInf_limitFraction}\\
+Minimum value & \id{exists_limitFraction_eq_sharpConstant}\\
+Non-attainment & \id{sharpConstant_lt_goodFraction_of_posDef}\\
+Approach & \id{exists_tendsto_goodFraction_sharpConstant}\\
+Proposition~\ref{formal} & \id{le_sharpConstant}, \id{sharpConstant_le_rational}\\
+Lemma~\ref{order} & \id{exists_ordered_reference}, \id{coupling_eq_matchedSigma}\\
+Lemma~\ref{half} and area & \id{good_hemisphere}, \id{goodFraction_eq_integral}\\
+Limiting area & \id{limitFraction_eq_area}\\
+Lemma~\ref{concave} & \id{matchedDifference_concave}\\
+ & \id{zero_phase_log_margin}\\
+Proposition~\ref{margin} & \id{antipodal_log_margin}\\
+ & \id{limitSlack_neg_one_lt_latitudeSlack}\\
+ & \id{matchedDifference_min_endpoints}\\
+Proposition~\ref{gain} & \id{limitFraction_lt_goodFraction_of_coupling_pos}\\
+Lemma~\ref{log}, bound on $g$ & \id{log_entries_le} (see below)\\
+Proposition~\ref{family} & \id{familyParam_posDef}, \id{familyParam_coupling}\\
+ & \id{tendsto_goodFraction_family}\\
+Lemma~\ref{minimum} & \id{continuousOn_limitFraction}, \id{exists_min_limitFraction}\\
+ & \id{tendsto_limitFraction_zero}, \id{tendsto_limitFraction_atTop}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Logarithm estimates.}
+For $T_e$ the declaration gives the bound on $g$ in Lemma~\ref{log}
+and upper bounds
+$\sigma^2 e^2\log((1+e)^2/\det T_e)/(1-e)^2$ and
+$\log(e(1+e)/\det T_e)$ for the two diagonal deficits, respectively.
+The printed common diagonal bound is a written argument.
+
+\id{sInf_couplingFractions_mem_Icc_of_four_le} supplies the large tail in
+Proposition~\ref{bracket}. The tighter bounds in Propositions~\ref{hand}
+and~\ref{bracket} are outside the formalization.
+
+\paragraph{Zero convention.}
+In Lean the totalized division in \id{limitRatio} makes \id{limitFraction 0}
+evaluate to $1/2$. This convention has no physical meaning. Equation~\eqref{curve}
+uses only $\rho>0$. The zero class and $\lim_{\sigma\downarrow0} H(\sigma^2)$ both give one.
+
+\paragraph{Example at coupling one.}
+Save the following as \id{Example.lean} at the project root and run
+\id{lake env lean Example.lean}. The first line after the import checks the
+class identity. The second checks membership at index zero.
+\begingroup\footnotesize
+\begin{verbatim}
+import PetzPinching
+#check @PetzPinching.sInf_couplingFractions_eq_limitFraction_of_pos 1 one_pos
+#check @PetzPinching.familyParam_coupling 1 one_pos 0
+\end{verbatim}
+\endgroup
+
+\clearpage
+\heading{One reference and its class}\label{example}
+Take Bhattacharya's Example~1 \cite{bh},
+\[
+ B=\frac14\begin{pmatrix}3&-1\\-1&1\end{pmatrix},
+ \qquad x=\frac1{\sqrt2}\binom11 .
+\]
+By Cayley--Hamilton, $S=(B+\sqrt{\det B}\,I)/\sqrt{1+2\sqrt{\det B}}$.
+Thus $\sigma=\sqrt2-1$. Rephasing puts the input at $p=1/2$, $z=-1$.
+The slack there is approximately $-0.015772$, yet the good fraction is
+about $0.98458$. These numerical evaluations use 70-digit decimal arithmetic,
+bisection in the phase cosine and midpoint integration over $32\,768$ and
+$131\,072$ populations. Both grids agree at the displayed precision.
+Run \id{python3 scripts/reproduce.py} to repeat the calculation.
+
+Holding this coupling fixed while taking the sequence of
+Proposition~\ref{family} gives the class infimum $H(3-2\sqrt2)$.
+Its numerical value at this fixed coupling is about $0.72613$ by the
+binary64 midpoint rule of Figure~1 on both grids above. Estimating $c_*$
+requires varying the coupling. The strict comparison with the class
+infimum follows from Theorem~\ref{class} independently of quadrature.
+
+\heading{Bounds on the minimum}\label{bounds}
+\begin{proposition}[Formalized in Lean]\label{formal}
+$\displaystyle 31/50\le c_*\le 299/400$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+For the lower estimate the library proves that for an ordered reference
+the entire cap $p\ge19/25$ is good. Adding half the remaining latitudes
+by Lemma~\ref{half} gives $6/25+19/50=31/50$.
+
+For the upper estimate take $\sigma=5/12$ and split $[0,1]$ into 163
+intervals. On $[l,h]$ bound $p^2+q^2+\sigma^2p$ above by its larger
+endpoint value and $2\sigma qr$ below by
+$2\sigma(1-h)\sqrt{\min\{l(1-l),h(1-h)\}}$ rounded down.
+To bound $(1+\sigma^2)^p p^p q^q$ below, take the first two terms of
+$4\operatorname{arctanh}(1/25)$ to get $\log(1+\sigma^2)\ge E=4/25+4/46875$.
+On $[l,h]$ we have $p\log(1+\sigma^2)\ge lE$, so use $1+lE+(lE)^2/2$
+for the first factor. For $p^p q^q$, take a partial sum of
+\eqref{entropy} at the point closest to $1/2$, apply the cubic Taylor
+polynomial for the exponential and divide by two.
+If the resulting upper cutoff $x$ lies in $[0,1]$, bound
+$\arcsin(x)/\pi$ by the two chords through $0,1/2,1$ in the argument,
+giving $\max(x/3,2x/3-1/6)$. Otherwise, or with zero denominator, use
+$1/2$. The rational upper sum plus $1/2$ is at most $299/400$.
+The command \id{python3 -IB scripts/test_rational.py} regenerates
+the sum and compares it to the Lean source. The exact law uses none
+of these numerical upper estimates.
+\end{proof}
+
+\clearpage
+\subsection*{An estimate by hand}
+\begin{proposition}[Written proof]\label{hand}
+\[
+ c_* \ge \frac58+\frac{\sqrt2+2}{24\pi}>\frac{67}{100}.
+\]
+\end{proposition}
+\begin{proof}
+Put $A_0=p^p q^q$, $x=2p-1$ and $w=x^2$. Since the derivative of
+$\log(2A_0)$ with respect to $x$ is
+$\frac12\log((1+x)/(1-x))=\operatorname{arctanh} x$, integration
+of its power series from zero gives
+\begin{equation}\label{entropy}
+ \log(2A_0)=\sum_{k\ge1}\frac{w^k}{2k(2k-1)}\qquad(0\le w<1).
+\end{equation}
+The series converges uniformly on compact subintervals. Exponentiating
+gives a power series in $w$ with nonnegative coefficients, constant term
+one and linear coefficient $1/2$. As $w\uparrow1$, $A_0\to1$.
+Monotone convergence therefore gives total coefficient sum two. The
+terms of order two and higher sum to at most $w^2/2$, whence
+\[
+ 2A_0\le1+w/2+w^2/2\le1+w .
+\]
+Since $p^2+q^2=(1+w)/2$ and $pq=(1-w)/4$, we obtain
+$p^2+q^2-A_0\ge pqw$ and $1-A_0\ge2pq$.
+Concavity gives $(1+\rho)^p\le1+p\rho$. Consequently
+\[
+ N_\rho\ge pqw+\rho p(1-A_0)\ge pqw+2\rho p^2q,
+ \qquad m_\rho\ge\frac{\sqrt2\,p|2p-1|}{\sqrt q},
+\]
+where the last step applies AM--GM before division by $2\sqrt\rho\,qr$.
+
+For $p\le1/2$ use $1/\sqrt q\ge1$, and for $p\ge1/2$ use
+$1/\sqrt q\ge\sqrt2$. For $p\ge3/4$ the sharper bound above is
+increasing and already gives $3\sqrt2/4>1$ at $3/4$.
+Since $\arcsin y\ge y$ for $0\le y\le1$,
+\[
+ \arcsin(\min(1,m_\rho))\ge
+ \begin{cases}
+ \sqrt2\,p(1-2p), & 0<p<1/2,\\
+ 2p(2p-1), & 1/2\le p<3/4,\\
+ \pi/2, & 3/4\le p<1 .
+ \end{cases}
+\]
+The first two polynomials have maxima $\sqrt2/8$ and $3/4$ on the
+closed intervals, so clipping preserves both bounds. Integrating gives
+$\sqrt2/24+1/12+\pi/8$. Substitute in \eqref{curve} and minimize.
+Finally $\sqrt2>7/5$ and $\pi<22/7$ give the strict rational inequality.
+\end{proof}
+
+\clearpage
+\subsection*{Enclosing the minimum}
+\begin{proposition}[Computer-assisted, not formalized]\label{bracket}
+\[
+ \frac{7260}{10000}\le c_*\le\frac{7262}{10000}.
+\]
+\end{proposition}
+\begin{proof}
+Write $\rho=\sigma^2$. When $0<\sigma\le1/256$ and
+$p\in[1/16,5/16]$ or its reflection about $1/2$,
+Proposition~\ref{hand}'s calculation gives
+$N_\rho\ge pq(2p-1)^2\ge(15/256)(9/64)>1/256$.
+The denominator $2\sigma qr$ is at most $\sigma$. Hence the integrand
+in \eqref{curve} equals $\pi/2$ on a set of length at least $1/2$,
+giving $H\ge3/4$. For $\sigma\ge4$, the library's large-coupling
+estimate gives $f(B)\ge3/4$ for every ordered member.
+Take the class infimum by Theorem~\ref{class}.
+
+For the remaining range observe that
+$\partial_\rho N_\rho=p[1-(1+\rho)^{p-1}A_0]>0$.
+On a coupling cell $[\alpha,\beta]$ we therefore have
+\[
+ m_{\sigma^2}(p)\ge\frac{N_{\alpha^2}(p)}{2\beta qr}.
+\]
+The script starts with $[1/256,4]$ and bisects until each cell's lower
+sum gives $H\ge7260/10000$. It accepts 396 cells. For an upper sum
+use the single coupling $\alpha=\beta=107/256$.
+
+Each sum uses $n$ equal population intervals, with $n$ a power of two
+from 256 to $65\,536$. On each interval the extrema of $p^2+q^2$,
+$A_0$ and $r$ occur at endpoints because $1/2$ is a grid point.
+Bound the factors in
+\[
+ N_{\alpha^2}=(p^2+q^2)+\alpha^2p-A_0(1+\alpha^2)^p
+\]
+separately, using the upper product for a lower sum and conversely.
+Use zero if the lower numerator is negative. Bound $q$ and $r$
+separately in the denominator, using their upper bounds for a lower
+sum. For a zero lower denominator use the full arc in the upper sum.
+
+All endpoints are multiples of $2^{-64}$, rounded out by integer
+division and integer square roots. For dyadic powers the recursion
+$x^{(2j+b)/(2k)}=\sqrt{x^b x^{j/k}}$, $b=0,1$, suffices.
+For $(1+\alpha^2)^p$ multiply successive bounds by bounds for the
+$1/n$ power. For each ratio use a table enclosing
+$\sin(j\pi/(2K))$, $0\le j\le K=32\,768$, by repeated half-angle
+square roots and reflection starting at $0,1$. A sine upper bound below
+or equal to the lower ratio certifies $j/(2K)$ as a lower bound on
+the normalized clipped arcsine. Reverse the comparisons for an upper
+bound, using $1/2$ if necessary. Average over the intervals and add
+$1/2$. Reproduce both integer comparisons from the repository root with
+\id{python3 -IB scripts/bracket_cstar.py}.
+\end{proof}
+
+\clearpage
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{bh} S. Bhattacharya,
+Approximate recoverability and the quantum data processing inequality,
+\doi{10.1142/S0129055X26500121}{\emph{Rev. Math. Phys.} (online 19 August 2026), 2650012}.
+Numbering and question on pp.~13--14 follow \arx{2309.02074v4}.
+\bibitem{petz} D. Petz, Sufficient subalgebras and the relative entropy of states
+of a von Neumann algebra,
+\doi{10.1007/BF01212345}{\emph{Comm. Math. Phys.} \textbf{105} (1986), 123--131}.
+\bibitem{hmpb} F. Hiai, M. Mosonyi, D. Petz and C. B\'eny,
+Quantum $f$-divergences and error correction,
+\doi{10.1142/S0129055X11004412}{\emph{Rev. Math. Phys.} \textbf{23} (2011), 691--747}.
+\bibitem{sbw} K. P. Seshadreesan, M. Berta and M. M. Wilde,
+R\'enyi squashed entanglement, discord, and relative entropy differences,
+\doi{10.1088/1751-8113/48/39/395303}{\emph{J. Phys. A} \textbf{48} (2015), 395303}.
+Conjecture and consequence numbers follow \arx{1410.1443v3}.
+\bibitem{zhang} L. Zhang, A strengthened monotonicity inequality of quantum
+relative entropy: a unifying approach via R\'enyi relative entropy,
+\doi{10.1007/s11005-016-0833-y}{\emph{Lett. Math. Phys.} \textbf{106} (2016), 557--573}.
+\bibitem{fr} O. Fawzi and R. Renner,
+Quantum conditional mutual information and approximate Markov chains,
+\doi{10.1007/s00220-015-2466-x}{\emph{Comm. Math. Phys.} \textbf{340} (2015), 575--611}.
+\bibitem{wilde} M. M. Wilde, Recoverability in quantum information theory,
+\doi{10.1098/rspa.2015.0338}{\emph{Proc. R. Soc. A} \textbf{471} (2015), 20150338}.
+\bibitem{blw} M. Berta, M. Lemm and M. M. Wilde,
+Monotonicity of quantum relative entropy and recoverability,
+\doi{10.26421/QIC15.15-16-5}{\emph{Quantum Inf. Comput.} \textbf{15} (2015), 1333--1354}.
+\bibitem{sth} D. Sutter, M. Tomamichel and A. W. Harrow,
+Strengthened monotonicity of relative entropy via pinched Petz recovery map,
+\doi{10.1109/TIT.2016.2545680}{\emph{IEEE Trans. Inf. Theory} \textbf{62} (2016), 2907--2913}.
+\bibitem{sbt} D. Sutter, M. Berta and M. Tomamichel,
+Multivariate trace inequalities,
+\doi{10.1007/s00220-016-2778-5}{\emph{Comm. Math. Phys.} \textbf{352} (2017), 37--58}.
+\bibitem{jrsww} M. Junge, R. Renner, D. Sutter, M. M. Wilde and A. Winter,
+Universal recovery maps and approximate sufficiency of quantum relative entropy,
+\doi{10.1007/s00023-018-0716-0}{\emph{Ann. Henri Poincar\'e} \textbf{19} (2018), 2955--2978}.
+\arx{1509.07127}.
+\bibitem{cv} E. A. Carlen and A. Vershynina,
+Recovery map stability for the data processing inequality,
+\doi{10.1088/1751-8121/ab5ab7}{\emph{J. Phys. A} \textbf{53} (2020), 035204}.
+\arx{1710.02409}.
+\bibitem{gw} L. Gao and M. M. Wilde, Recoverability for optimized quantum
+$f$-divergences,
+\doi{10.1088/1751-8121/ac1dc2}{\emph{J. Phys. A} \textbf{54} (2021), 385302}.
+\arx{2008.01668v2}.
+\bibitem{yang} T.-H. Yang, Quantum data processing equality,
+\doi{10.48550/arXiv.2609.33815}{preprint (2026), \arx{2609.33815v2}}.
+\end{thebibliography}
+\end{document}

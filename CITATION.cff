@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the PetzPinching Lean library."
+title: "How much of the Bloch sphere satisfies ordinary Petz recovery?"
+type: software
+authors:
+  - family-names: Benenson
+    given-names: Adam
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/petz-pinching"
+version: '1.0.0'
+preferred-citation:
+  type: manuscript
+  title: "How much of the Bloch sphere satisfies ordinary Petz recovery?"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+  year: 2026
+  version: '1.0.0'
+  url: "https://github.com/abenenson/petz-pinching"
